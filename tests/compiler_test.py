@@ -95,6 +95,22 @@ class CompilerTests(unittest.TestCase):
             for(var k:int in range(5,0,-2)){print(string(k));}
         }''', b'3980101531')
 
+    def test_length_and_loop_storage(self):
+        source = """def size(a:int[])->int{return len(a);}
+            def main()->void{var a:int[]=[3];var s:int=0;
+                for(var i:int=0;i<3;i=i+1){
+                    for(var x:int in a){s=s+x;}
+                }
+                print(string(s+size(a)));}"""
+        self.run_program(source, b'10')
+        ir = subprocess.check_output([COMPILER, '--emit-llvm', '-O0', str(self.source)]).decode()
+        # Function order may put a call before the definition.
+        helper = ir.split('define i64 @user_size(', 1)[1].split('}', 1)[0]
+        self.assertNotIn('@lab_clone', helper)
+        self.assertEqual(helper.count('alloca i64'), 1)
+        main = ir.split('define i64 @user_main(', 1)[1].split('}', 1)[0]
+        self.assertNotIn('alloca i64', main.split('br label', 1)[1])
+
     def test_strings_and_input(self):
         self.run_program('''def main()->void {
             var s:string=concat("a\\0", "bc");print(s);print(substr(s,1,3));

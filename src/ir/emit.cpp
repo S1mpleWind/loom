@@ -4,6 +4,7 @@
 #include <cstring>
 #include <iomanip>
 #include <map>
+#include <set>
 #include <sstream>
 
 namespace lab::ir {
@@ -15,7 +16,8 @@ struct Module;
 // terminated 防止 return 后继续写指令，或在同一基本块生成两个终结指令。
 struct Function {
     Module &module;
-    std::ostringstream code;
+    std::ostringstream header, code;
+    std::set<std::string> slots;
     int next = 0;
     bool terminated = false;
     explicit Function(Module &m) : module(m) {}
@@ -46,11 +48,16 @@ struct Function {
         return assign(s + ")");
     }
     void store(int id, const std::string &v) {
+        slots.insert("%v" + std::to_string(id));
         line("store i64 " + v + ", i64* %v" + std::to_string(id));
     }
-    std::string load(int id) { return assign("load i64, i64* %v" + std::to_string(id)); }
+    std::string load(int id) {
+        auto slot = "%v" + std::to_string(id);
+        slots.insert(slot);
+        return assign("load i64, i64* " + slot);
+    }
     std::string copy(std::string v, Type t) { return t.composite() ? call("lab_clone", {v}) : v; }
-    void allocas();
+    void write_body(std::ostream &out) const;
     std::string literal(const std::string &);
     std::string zero(Type);
     std::string expr(const Expr &);
@@ -75,9 +82,8 @@ struct Module {
     std::string callback(const ParallelMapExpr &m) {
         auto name = "map_" + std::to_string(map_count++);
         Function f(*this);
-        f.code << "define internal i64 @" << name
+        f.header << "define internal i64 @" << name
                << "(i64 %index, i64 %element, i64 %environment) uwtable {\nentry:\n";
-        f.allocas();
         auto ids = checked.map_bindings.at(&m);
         f.store(ids.first, "%index");
         f.store(ids.second, "%element");
@@ -87,14 +93,16 @@ struct Module {
         f.body(*m.body);
         auto value = f.copy(f.expr(*m.result), type(*m.result));
         f.line("ret i64 " + value);
-        f.code << "}\n";
-        functions << f.code.str();
+        f.write_body(functions);
         return name;
     }
 };
-void Function::allocas() {
-    for (auto &v : module.checked.variables)
-        line("%v" + std::to_string(v.first) + " = alloca i64");
+void Function::write_body(std::ostream &out) const {
+    // Reserve only this function's slots, once per invocation (including loop counters).
+    out << header.str();
+    for (const auto &slot : slots)
+        out << "  " << slot << " = alloca i64\n";
+    out << code.str() << "}\n";
 }
 std::string Function::literal(const std::string &s) {
     auto name = "str_" + std::to_string(module.string_count++);
@@ -266,6 +274,11 @@ std::string Function::raw(const Expr &e) {
     case Kind::Call: {
         auto &c = static_cast<const CallExpr &>(e);
         auto name = static_cast<const NameExpr &>(*c.callee).name;
+        // The length builtin only observes its argument and cannot retain or mutate it.
+        if (name == "len") {
+            const auto &arg = *c.arguments.front();
+            return call(module.type(arg).array ? "lab_length" : "lab_strlen", {expr(arg)});
+        }
         std::vector<std::string> args;
         for (auto &a : c.arguments)
             args.push_back(copy(expr(*a), module.type(*a)));
@@ -285,8 +298,6 @@ std::string Function::raw(const Expr &e) {
                 args.push_back("1");
             return call("lab_range", args);
         }
-        if (name == "len")
-            return call(module.type(*c.arguments[0]).array ? "lab_length" : "lab_strlen", args);
         return call("lab_" + name, args);
     }
     case Kind::ParallelMap: {
@@ -404,7 +415,7 @@ void Function::stmt(const Stmt &s) {
         auto array = expr(*f.iterable);
         auto length = call("lab_length", {array});
         auto slot = temp();
-        line(slot + " = alloca i64");
+        slots.insert(slot);
         line("store i64 0, i64* " + slot);
         auto condition = label(), loop = label(), done = label();
         branch(condition);
@@ -434,22 +445,20 @@ std::string emit(const Program &, const sema::Checked &checked) {
     for (auto &item : checked.functions) {
         auto f = item.second;
         Function function(module);
-        function.code << "define i64 @user_" << f->name << '(';
+        function.header << "define i64 @user_" << f->name << '(';
         auto &ids = checked.parameters.at(f);
         for (std::size_t i = 0; i < ids.size(); ++i) {
             if (i)
-                function.code << ", ";
-            function.code << "i64 %arg" << i;
+                function.header << ", ";
+            function.header << "i64 %arg" << i;
         }
-        function.code << ") uwtable {\nentry:\n";
-        function.allocas();
+        function.header << ") uwtable {\nentry:\n";
         for (std::size_t i = 0; i < ids.size(); ++i)
             function.store(ids[i], "%arg" + std::to_string(i));
         function.body(*f->body);
         if (!function.terminated)
             function.line("ret i64 0");
-        function.code << "}\n";
-        module.functions << function.code.str();
+        function.write_body(module.functions);
     }
     std::ostringstream out;
     out << "; CompilerLab checked AST -> LLVM IR. Runtime values use the i64 ABI.\n";

@@ -79,4 +79,10 @@ features:
         artifact: out/parallel_io
         kind: compile_error
         diagnostic_contains: "may perform I/O"
-algorithms: []
+algorithms:
+  - id: prefix_expression_evaluation
+    source: [algorithms/input.toy, algorithms/prefix_expression_evaluation.toy]
+    artifact: out/prefix_expression_evaluation
+  - id: merge_sorted_arrays
+    source: [algorithms/input.toy, algorithms/merge_sorted_arrays.toy]
+    artifact: out/merge_sorted_arrays

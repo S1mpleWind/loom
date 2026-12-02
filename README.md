@@ -33,7 +33,7 @@ bash compile.sh features/core.toy out/core
 LAB_THREADS=4 bash run.sh out/core
 ```
 
-已实现规则见 [docs/semantics.md](docs/semantics.md)，编译链路与 ABI 见 [docs/backend.md](docs/backend.md)。支持 `float`、算术/赋值中的 `int → float` 提升，以及递归函数前置原型。公开算法套件尚未提供，不能据此宣称完成课程最终验收。
+已实现规则见 [docs/semantics.md](docs/semantics.md)，编译链路与 ABI 见 [docs/backend.md](docs/backend.md)。支持 `float`、算术/赋值中的 `int → float` 提升，以及递归函数前置原型。两道必做题的源程序在 `algorithms/`。提交接口测试会运行课程公开套件 `algorithms-public-r1`。
 
 ## 中端优化
 

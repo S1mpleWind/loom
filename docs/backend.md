@@ -9,7 +9,7 @@ Flex/Bison → AST → sema::Checked → 文本 LLVM IR → Clang → Linux ELF
 
 `src/sema/check.cpp` 先收集所有文件的声明，再检查类型、词法作用域、明确初始化、返回路径及并行调用图。检查结果将表达式类型、变量编号、参数编号和并行捕获映射到 AST 节点；错误不会进入 IR 生成。
 
-`src/ir/emit.cpp` 直接输出 LLVM IR，没有经 C/C++ 源码转译。函数、分支、循环、短路、调用和并行回调都是生成的 LLVM 基本块与指令。第一版使用 alloca/load/store 表示局部变量，不做 SSA 提升或自定义优化。
+`src/ir/emit.cpp` 直接输出 LLVM IR，没有经 C/C++ 源码转译。函数、分支、循环、短路、调用和并行回调都是生成的 LLVM 基本块与指令。局部变量和范围循环计数器的栈槽在所属函数入口分配。`-O1` 启用[自写中端优化](optimization.md)。
 
 `src/backend/build.cpp` 通过 `fork/execvp` 传递工具参数，不使用 shell 拼接。Clang 接受 `.ll` 输入并完成机器码生成及与运行时库的链接；原子发布成功的 ELF，失败时清理临时目录。设置 `LAB_CLANG` 可选择兼容的 `clang++`。
 

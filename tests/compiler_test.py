@@ -9,6 +9,7 @@ import unittest
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--compiler', required=True)
+parser.add_argument('--opt-level', choices=['0','1'], default='0')
 args, remaining = parser.parse_known_args()
 COMPILER = str(Path(args.compiler).resolve())
 
@@ -28,7 +29,7 @@ class CompilerTests(unittest.TestCase):
             second = self.root / 'second.toy'
             second.write_text(extra)
             paths.append(str(second))
-        return subprocess.run([COMPILER, '--compile', '-o', str(self.output), *paths], capture_output=True, timeout=30)
+        return subprocess.run([COMPILER, '--compile', '-O'+args.opt_level, '-o', str(self.output), *paths], capture_output=True, timeout=30)
 
     def run_program(self, source, expected=b'', stdin=b'', threads='1', extra=None):
         built = self.compile(source, extra)
@@ -93,6 +94,22 @@ class CompilerTests(unittest.TestCase):
             for(var k:int=0;k<2;k=k+1){print(string(k));}
             for(var k:int in range(5,0,-2)){print(string(k));}
         }''', b'3980101531')
+
+    def test_length_and_loop_storage(self):
+        source = """def size(a:int[])->int{return len(a);}
+            def main()->void{var a:int[]=[3];var s:int=0;
+                for(var i:int=0;i<3;i=i+1){
+                    for(var x:int in a){s=s+x;}
+                }
+                print(string(s+size(a)));}"""
+        self.run_program(source, b'10')
+        ir = subprocess.check_output([COMPILER, '--emit-llvm', '-O0', str(self.source)]).decode()
+        # Function order may put a call before the definition.
+        helper = ir.split('define i64 @user_size(', 1)[1].split('}', 1)[0]
+        self.assertNotIn('@lab_clone', helper)
+        self.assertEqual(helper.count('alloca i64'), 1)
+        main = ir.split('define i64 @user_main(', 1)[1].split('}', 1)[0]
+        self.assertNotIn('alloca i64', main.split('br label', 1)[1])
 
     def test_strings_and_input(self):
         self.run_program('''def main()->void {

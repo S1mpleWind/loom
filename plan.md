@@ -269,3 +269,29 @@ docs/               # 文法、词法规则、ABI 和实现说明
 - grader validate 及 11 个自声明用例全部通过，包含带注释的导读程序；文档内相对链接目标均存在。最后追加的构建/词法/文法注释通过本地重新生成及构建。
 - 命令：`LAB_SUBMISSION_TESTS=1 DOCKER=/mnt/d/Program_Files/Docker/resources/bin/docker.exe bash tests/in-image.sh`。日志保存在 `reports/documentation-and-features.log` 和 `reports/documentation-local-build.log`（不提交生成文件）。
 - 待完成：公开算法源程序、课程正式 suite/CI 与最终验收；当前文档和功能回归不替代这些步骤。
+
+### 2026-11-09：中端优化实验
+
+- 新分支 `experiment/middle-optimizations`，增加 -O0/-O1 和 compile.sh 的 LAB_OPT_LEVEL。
+- LLVM mem2reg/sccp/simplifycfg/adce 提供 SSA、常量传播、分支与不可达块清理及死代码消除。项目实现安全整数辅助调用常量折叠，与 LLVM passes 迭代。
+- 保留溢出、除零、I/O 及并行行为，语义检查在优化前执行。
+- 本地构建通过。课程依赖镜像 `compilerlab-frontend:test` 中 CTest 5/5 通过，含前端 API/CLI、O0 与 O1 各 29 个原生测试方法、5 个优化专项测试。grader 自声明功能检查通过。
+- 结构验证确认常量表达式、局部存储和分支化简成单条常量返回。差分验证覆盖溢出/除零、未使用结果的副作用、循环、动态分支汇合、短路及并行。
+- 命令为 `LAB_SUBMISSION_TESTS=1 DOCKER=/mnt/d/Program_Files/Docker/resources/bin/docker.exe bash tests/in-image.sh`。日志在 `reports/middle-optimizations.log` 和 `reports/middle-optimizations-local-build.log`。
+- 实现选择为复用 LLVM passes，并由项目补充安全整数辅助调用折叠。默认保持 O0，通过 -O1 显式启用。浮点运行时调用保持保守处理。
+
+### 2026-11-09：补充中端优化实验报告与要求复核
+
+- 新增 `docs/reports/middle-optimization-report.md`，记录实现基线、优化实例、语义保持措施、已有测试及复现方法。
+- 复核课程 PDF 第 4.2 节后发现上一轮验收口径有偏差，课程要求主要分析和变换自行实现，当前调用 LLVM 现成 passes 的实现仍需补齐。
+- 待完成跨基本块常量传播、分支裁剪、不可达删除、DCE 和副作用分析的自写实现，以及优化前后的控制流图导出。当前报告按阶段成果记录。
+- 本轮只修改报告及文档索引，验证使用 `9167ce6` 已记录的镜像测试结果。
+
+### 2026-11-09：修正中端优化的课程实现要求
+
+- 替换此前调用 LLVM 现成 passes 的实现，自行实现显式 CFG/指令表示、跨基本块常量数据流、phi 求值、分支裁剪、不可达块删除、活性标记 DCE 和单前驱块合并。
+- 自行分类并传播调用副作用，保留 I/O、分配、可能抛错访问、循环和递归的非终止行为。LLVM 调用仅保留 `-passes=verify -disable-output`。
+- 新增 `--emit-cfg -O0/-O1` DOT 图导出与可复现实例，更新实验报告并闭合此前记录的两项缺口。
+- 本地构建通过，镜像中 CTest 5/5 通过，包括 O0/O1 各 29 个原生测试方法和 9 个专项测试。grader 的全部自声明功能用例通过。
+- 专项新增跨块相同值汇合、动态短路 phi、纯调用删除、传递性 I/O、循环/递归调用保留、CFG 结构及仅运行 LLVM verify 的检查。
+- 命令仍为 `LAB_SUBMISSION_TESTS=1 DOCKER=/mnt/d/Program_Files/Docker/resources/bin/docker.exe bash tests/in-image.sh`。日志在 `reports/owned-optimizations.log` 和 `reports/owned-optimizations-local-build.log`。

@@ -1,0 +1,17 @@
+// Buffer the first sequence and merge it with the second as input arrives.
+def main() -> void {
+    var n: int = next_token().value;
+    var m: int = next_token().value;
+    var a: int[] = new int[n];
+    for (var i: int = 0; i < n; i = i + 1) { a[i] = next_token().value; }
+    var k: int = 0;
+    for (var j: int = 0; j < m; j = j + 1) {
+        var x: int = next_token().value;
+        while (k < n && a[k] <= x) {
+            print(string(a[k])); print(" "); k = k + 1;
+        }
+        print(string(x)); print(" ");
+    }
+    while (k < n) { print(string(a[k])); print(" "); k = k + 1; }
+    print("\n");
+}

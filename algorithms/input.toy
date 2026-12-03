@@ -1,0 +1,20 @@
+struct Token { op: int; value: int; }
+
+// Read one whitespace-delimited token. A lone sign denotes an operator.
+def next_token() -> Token {
+    var c: int = read_char();
+    while (c >= 0 && c <= 32) { c = read_char(); }
+    var first: int = c;
+    if (c == 43 || c == 45 || c == 42 || c == 47) {
+        c = read_char();
+        if (c <= 32) { return Token(first, 0); }
+    }
+    // Accumulate negative values so INT64_MIN is representable throughout.
+    var n: int = 0;
+    while (c >= 48 && c <= 57) {
+        n = n * 10 - (c - 48);
+        c = read_char();
+    }
+    if (first == 45) { return Token(0, n); }
+    return Token(0, -n);
+}

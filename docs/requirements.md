@@ -16,10 +16,10 @@
 | 三选一：确定性并行（11 页 4.1 节） | 静态捕获限制、调用图、自建线程池、有序槽与等待 | parallel_captures_and_order、parallel_rejections、parallel_error_order |
 | 可配置并行度及空输入 | `LAB_THREADS=1..1024`，默认 1 | empty_parallel、invalid_thread_config |
 | 提交脚本与功能声明 | 四个 shell 脚本、`compilerlab.yaml`、课程 CI 配置 | `tests/submission-in-image.sh` |
-| 必做算法及课程最终验收 | 公开算法套件未提供，尚未实现对应提交 | 待课程发布，不能标为已通过 |
+| 必做算法及课程最终验收 | 前缀表达式求值、合并有序数组 | algorithms-public-r1，两题各 10 个公开用例；最终成绩以课程 CI 为准 |
 
 运行原生回归：`LAB_SUBMISSION_TESTS=1 bash tests/in-image.sh`。
-该入口中的空算法 suite 仅用于自声明功能 smoke 测试，明确不是课程公开算法套件。
+该入口读取课程资料中的 `public-tests/suite.yaml`，使用同一版本的 grader。
 
 词法规则及正规表达式生成自动机的说明见 [frontend.md](frontend.md)；精确静态语义见 [semantics.md](semantics.md)；ABI、代码生成和并行运行时见 [backend.md](backend.md)。
 
@@ -27,4 +27,8 @@
 
 `compilerlab.yaml` 现包含综合原生/递归/并行、浮点、三层作用域与控制流、ASCII 输入及 EOF、字符串操作、结构体/数组值复制，以及带注释的导读程序。静态反例覆盖 Bool 数值运算、未初始化读取、递归缺原型和辅助函数间接 I/O。
 
-运行时错误及并行边界由 `tests/compiler_test.py` 覆盖：当前课程声明协议只支持正常执行或编译错误，不把运行时错误伪装成成功功能用例。连续小 map 回归覆盖完成等待的生命周期；它不能替代对同步协议的推理或证明所有调度都安全。
+运行时错误及并行边界由 `tests/compiler_test.py` 覆盖：课程资料 9e43511 起也支持在功能声明中使用 `kind: runtime_error`。连续小 map 回归覆盖完成等待的生命周期；它不能替代对同步协议的推理或证明所有调度都安全。
+
+## 中端优化分支
+
+`experiment/middle-optimizations` 按 PDF 第 4.2 节实现自写跨块常量传播、分支裁剪、不可达删除、死代码消除及副作用分析。`--emit-llvm` 和 `--emit-cfg` 配合 -O0/-O1 导出前后 LLVM IR 和 DOT 图。LLVM 仅参与 IR 校验。实现和复现说明见 [中端优化](optimization.md)，验证结果见 [实验报告](reports/middle-optimization-report.md)。

@@ -23,9 +23,9 @@
 | `compilerlab.yaml` | 课程 grader 可以调用的功能程序、输入、输出和编译错误声明 |
 | `tests/parallel_benchmark.py` | CPU 计时探针及线程数之间的结果一致性，不保证固定加速比 |
 
-`LAB_SUBMISSION_TESTS=1 bash tests/in-image.sh` 会从源码在独立容器构建、运行 CTest、validate、grader 和计时探针。不复用宿主机二进制。自声明 grader 使用明确标识的空算法 suite，只验证功能接口。
+`LAB_SUBMISSION_TESTS=1 bash tests/in-image.sh` 会从源码在独立容器构建、运行 CTest、validate、grader 和计时探针。不复用宿主机二进制。grader 同时检查自声明功能和课程公开算法用例。
 
-公开算法 suite 尚未提供。发布后应增加实际算法源程序及 manifest 条目，使用课程 suite 运行；不得用模板中的示例算法或当前功能测试替代。
+本地 `materials/` 需包含课程 grader 和 `public-tests/suite.yaml`。两题均使用 `algorithms/input.toy` 和各自的算法源文件，文件顺序见 `compilerlab.yaml`。
 
 ## 定位一条失败用例
 

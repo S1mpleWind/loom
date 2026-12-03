@@ -32,3 +32,7 @@
 - **LLVM IR**：交给工具链生成机器码的中间代码，可以导出为 `.ll` 阅读。
 - **ABI**：生成代码和运行时交换参数、结果的约定；此项目统一使用 i64 表示。
 - **runtime**：随产物链接的支持库，程序运行时负责输入输出、检查和并行调度。
+
+中端优化的 pass 顺序、开关与行为保证见 [optimization.md](optimization.md)。
+
+实验记录见 [中端优化实验报告](reports/middle-optimization-report.md)，包含实现、实例、验证结果与课程验收对照。

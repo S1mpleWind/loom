@@ -1,0 +1,25 @@
+// Scan prefix tokens from right to left. The top operand is the left argument.
+def main() -> void {
+    var n: int = next_token().value;
+    var tokens: Token[] = new Token[n];
+    for (var i: int = 0; i < n; i = i + 1) { tokens[i] = next_token(); }
+    var stack: int[] = new int[n];
+    var top: int = 0;
+    for (var i: int = n - 1; i >= 0; i = i - 1) {
+        var t: Token = tokens[i];
+        if (t.op == 0) {
+            stack[top] = t.value;
+            top = top + 1;
+        } else {
+            var left: int = stack[top - 1];
+            var right: int = stack[top - 2];
+            top = top - 1;
+            if (t.op == 43) { stack[top - 1] = left + right; }
+            elif (t.op == 45) { stack[top - 1] = left - right; }
+            elif (t.op == 42) { stack[top - 1] = left * right; }
+            else { stack[top - 1] = left / right; }
+        }
+    }
+    print(string(stack[0]));
+    print("\n");
+}

@@ -1,6 +1,32 @@
-# CompilerLab
+# Loom
 
 课程编译器项目，当前已接入 C++17 的 Flex/Bison 前端、静态语义分析、LLVM IR、原生 ELF 后端及有序并行运行时。语言设计见 [design.md](design.md)，阶段安排见 [plan.md](plan.md)，已落地文法与接口见 [docs/frontend.md](docs/frontend.md)。
+
+## 关于 Loom
+
+Loom 是为编译原理课程设计的静态类型编译型语言。名字取自英文“织机”，以编织的意象表达并行计算与有序结果的结合。
+
+- 支持有符号 64 位 `int`、有限 binary64 `float`、`bool`、ASCII 字符串、一维数组和具名结构体。
+- 使用可变 `var` 绑定和词法作用域，在编译期检查类型、初始化与返回路径。算术和赋值位置允许 `int` 提升为 `float`，`bool` 独立于数值类型。
+- 支持函数、前置原型与递归，数组和结构体采用深复制的值语义。
+- `parallel map` 独立计算各输入元素，等待完成后按输入顺序返回结果。捕获值只读，编译器拒绝并行体中的直接或间接 I/O。
+- 编译器通过 Flex/Bison 构建 AST，经静态语义分析生成 LLVM IR，并编译为 Linux x86-64 原生程序。`-O1` 启用自写中端优化。
+
+```text
+def main() -> void {
+    var input: int[] = range(5);
+    var squares: int[] = parallel map (i, x in input) {
+        yield x * x;
+    };
+    for (var value: int in squares) {
+        print(string(value));
+        print(" ");
+    }
+    print("\n");
+}
+```
+
+输出为 `0 1 4 9 16`。源文件使用 `.toy` 扩展名，编译命令为 `bash compile.sh example.toy out/example`，运行命令为 `LAB_THREADS=4 bash run.sh out/example`。
 
 ## 从哪里开始读
 

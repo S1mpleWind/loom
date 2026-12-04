@@ -25,7 +25,7 @@ target_link_libraries(lab_frontend PUBLIC lab_ast)
 target_compile_options(lab_frontend PRIVATE -Wall -Wextra -Wpedantic)
 find_package(Threads REQUIRED)
 # runtime 自带程序入口，链接到生成的 ELF；labc 不链接这个 main。
-add_library(lab_runtime STATIC runtime/runtime.cpp)
+add_library(lab_runtime STATIC runtime/runtime.cpp runtime/parallel.cpp)
 target_link_libraries(lab_runtime PUBLIC Threads::Threads)
 target_compile_options(lab_runtime PRIVATE -Wall -Wextra -Wpedantic)
 add_library(lab_middle src/sema/check.cpp src/ir/emit.cpp src/ir/optimize.cpp src/backend/build.cpp)

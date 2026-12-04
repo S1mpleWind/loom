@@ -23,6 +23,14 @@ Flex/Bison → AST → sema::Checked → 文本 LLVM IR → Clang → Linux ELF
 
 检查失败和运行时失败的错误语义见 [semantics.md](semantics.md)。C++ 异常仅在支持库内部传播，并经带展开表的生成调用栈到达运行时 main 的错误边界，不是源语言异常功能。
 
+## 运行时源码组织
+
+- `runtime/runtime.cpp` 实现数值、字符串、对象存储、I/O 和程序入口。
+- `runtime/parallel.cpp` 实现线程池与 `lab_parallel`，集中管理任务领取、完成等待和最小错误下标。
+- `runtime/internal.hpp` 声明两个实现文件共用的对象表示、分配和错误接口，属于运行时内部 C++ 接口。
+
+两个实现文件共同构建为 `liblab_runtime.a`，生成的 LLVM IR 通过 `extern "C"` 的 `lab_*` 接口调用运行时。
+
 ## 命令
 
 ```bash

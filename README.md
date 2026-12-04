@@ -26,11 +26,11 @@ def main() -> void {
 }
 ```
 
-输出为 `0 1 4 9 16`。源文件使用 `.toy` 扩展名，编译命令为 `bash compile.sh example.toy out/example`，运行命令为 `LAB_THREADS=4 bash run.sh out/example`。
+输出为 `0 1 4 9 16`。源文件使用 `.lm` 扩展名，编译命令为 `bash compile.sh example.lm out/example`，运行命令为 `LAB_THREADS=4 bash run.sh out/example`。
 
 ## 从哪里开始读
 
-完整阅读路线见 [docs/README.md](docs/README.md)。建议先看[上手与调试](docs/getting-started.md)，运行[带注释的导读程序](examples/tutorial/walkthrough.toy)，再读[逐阶段导读](docs/walkthrough.md)和[架构导航](docs/architecture.md)。
+完整阅读路线见 [docs/README.md](docs/README.md)。建议先看[上手与调试](docs/getting-started.md)，运行[带注释的导读程序](examples/tutorial/walkthrough.lm)，再读[逐阶段导读](docs/walkthrough.md)和[架构导航](docs/architecture.md)。
 
 ## 本地开发
 
@@ -42,10 +42,10 @@ sudo apt-get install build-essential cmake flex bison m4 clang
 bash build.sh
 
 # 本地调试：查看 token 和 AST。
-build/labc --dump-tokens examples/frontend/full.toy
-build/labc --dump-ast examples/frontend/full.toy
+build/labc --dump-tokens examples/frontend/full.lm
+build/labc --dump-ast examples/frontend/full.lm
 mkdir -p out
-build/labc --dump-ast --no-locations -o out/tree.json examples/frontend/full.toy
+build/labc --dump-ast --no-locations -o out/tree.json examples/frontend/full.lm
 ```
 
 `labc` 接受多个源文件，保留输入顺序，输出一个 JSON 文档。默认输出 AST；所有文件解析成功后才写出结果。词法/语法错误返回 1，命令行、文件或内部错误返回 2，成功返回 0。诊断写入 stderr。
@@ -53,9 +53,9 @@ build/labc --dump-ast --no-locations -o out/tree.json examples/frontend/full.toy
 默认 AST 导出仅解析语法；完整编译使用：
 
 ```bash
-build/labc --check features/core.toy
-build/labc --emit-llvm -o out/core.ll features/core.toy
-bash compile.sh features/core.toy out/core
+build/labc --check features/core.lm
+build/labc --emit-llvm -o out/core.ll features/core.lm
+bash compile.sh features/core.lm out/core
 LAB_THREADS=4 bash run.sh out/core
 ```
 
@@ -63,7 +63,7 @@ LAB_THREADS=4 bash run.sh out/core
 
 ## 中端优化
 
-自写优化算法、前后 CFG 导出和验证方式见 [docs/optimization.md](docs/optimization.md)。使用 `build/labc --compile -O1 -o out/core features/core.toy` 或 `LAB_OPT_LEVEL=1 bash compile.sh features/core.toy out/core` 启用。
+自写优化算法、前后 CFG 导出和验证方式见 [docs/optimization.md](docs/optimization.md)。使用 `build/labc --compile -O1 -o out/core features/core.lm` 或 `LAB_OPT_LEVEL=1 bash compile.sh features/core.lm out/core` 启用。
 
 ## 镜像测试
 

@@ -27,9 +27,9 @@ Flex/Bison → AST → sema::Checked → 文本 LLVM IR → Clang → Linux ELF
 
 ```bash
 bash build.sh
-build/labc --check features/core.toy
-build/labc --emit-llvm -o out/core.ll features/core.toy
-bash compile.sh features/core.toy out/core
+build/labc --check features/core.lm
+build/labc --emit-llvm -o out/core.ll features/core.lm
+bash compile.sh features/core.lm out/core
 LAB_THREADS=4 bash run.sh out/core
 ```
 

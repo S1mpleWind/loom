@@ -14,7 +14,7 @@ void require(bool condition, const char* message) {
 }
 
 void check_context(int index) {
-    const std::string filename = "thread-" + std::to_string(index) + ".toy";
+    const std::string filename = "thread-" + std::to_string(index) + ".lm";
     for (int iteration = 0; iteration < 20; ++iteration) {
         auto file = lab::frontend::parse(filename, "def f() -> int { return 1 + 2; }");
         require(file.declarations.size() == 1, "missing function");
@@ -50,7 +50,7 @@ int main() {
         for (const auto& failure : failures) require(failure.empty(), failure.c_str());
 
         lab::ast::Program program;
-        program.files.push_back(lab::frontend::parse("empty.toy", ""));
+        program.files.push_back(lab::frontend::parse("empty.lm", ""));
         std::ostringstream output;
         lab::ast::dump_json(output, program);
         require(output.str().find("\"kind\": \"Program\"") != std::string::npos, "missing JSON root");

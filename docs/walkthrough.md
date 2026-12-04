@@ -1,6 +1,6 @@
 # 一个程序的逐阶段导读
 
-配套源码：[walkthrough.toy](../examples/tutorial/walkthrough.toy)。它已加入课程自声明功能回归，输出由同目录 `.out` 文件固定。
+配套源码：[walkthrough.lm](../examples/tutorial/walkthrough.lm)。它已加入课程自声明功能回归，输出由同目录 `.out` 文件固定。
 
 ## 先读懂源程序
 

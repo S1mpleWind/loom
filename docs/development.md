@@ -25,7 +25,7 @@
 
 `LAB_SUBMISSION_TESTS=1 bash tests/in-image.sh` 会从源码在独立容器构建、运行 CTest、validate、grader 和计时探针。不复用宿主机二进制。grader 同时检查自声明功能和课程公开算法用例。
 
-本地 `materials/` 需包含课程 grader 和 `public-tests/suite.yaml`。两题均使用 `algorithms/input.toy` 和各自的算法源文件，文件顺序见 `compilerlab.yaml`。
+本地 `materials/` 需包含课程 grader 和 `public-tests/suite.yaml`。两题均使用 `algorithms/input.lm` 和各自的算法源文件，文件顺序见 `compilerlab.yaml`。
 
 ## 定位一条失败用例
 

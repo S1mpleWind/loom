@@ -6,11 +6,11 @@
 
 ```bash
 mkdir -p out
-build/labc --emit-llvm -O0 -o out/before.ll examples/optimization/constant_branch.toy
-build/labc --emit-llvm -O1 -o out/after.ll examples/optimization/constant_branch.toy
-build/labc --emit-cfg -O0 -o out/before.dot examples/optimization/constant_branch.toy
-build/labc --emit-cfg -O1 -o out/after.dot examples/optimization/constant_branch.toy
-LAB_OPT_LEVEL=1 bash compile.sh examples/optimization/constant_branch.toy out/example
+build/labc --emit-llvm -O0 -o out/before.ll examples/optimization/constant_branch.lm
+build/labc --emit-llvm -O1 -o out/after.ll examples/optimization/constant_branch.lm
+build/labc --emit-cfg -O0 -o out/before.dot examples/optimization/constant_branch.lm
+build/labc --emit-cfg -O1 -o out/after.dot examples/optimization/constant_branch.lm
+LAB_OPT_LEVEL=1 bash compile.sh examples/optimization/constant_branch.lm out/example
 bash run.sh out/example
 ```
 

@@ -19,7 +19,7 @@ class FrontendTests(unittest.TestCase):
     def tearDown(self):
         self.directory.cleanup()
 
-    def write(self, source, name="case.toy"):
+    def write(self, source, name="case.lm"):
         path = self.root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(source if isinstance(source, bytes) else source.encode("utf-8"))
@@ -29,7 +29,7 @@ class FrontendTests(unittest.TestCase):
         return subprocess.run([str(COMPILER), *map(str, args)], stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, timeout=10, cwd=self.root)
 
-    def parse(self, source, *options, name="case.toy"):
+    def parse(self, source, *options, name="case.lm"):
         path = self.write(source, name)
         result = self.invoke(*options, path)
         self.assertEqual(result.returncode, 0, result.stderr.decode(errors="replace"))
@@ -218,7 +218,7 @@ def main() -> int {
         self.assertEqual(self.parse("struct Empty {}")["files"][0]["declarations"][0]["fields"], [])
 
     def test_documented_full_example(self):
-        example = Path(__file__).resolve().parents[1] / "examples/frontend/full.toy"
+        example = Path(__file__).resolve().parents[1] / "examples/frontend/full.lm"
         result = self.invoke(example)
         self.assertEqual(result.returncode, 0, result.stderr)
         tree = json.loads(result.stdout)
@@ -272,14 +272,14 @@ def main() -> int {
                 self.assertEqual(result.stdout, b"")
 
     def test_diagnostic_location_and_filename(self):
-        path = self.write("def f() -> int {\n  @\n}", "目录 with spaces.toy")
+        path = self.write("def f() -> int {\n  @\n}", "目录 with spaces.lm")
         result = self.invoke(path)
         expected = f"{path}:2:3: lexical error:".encode()
         self.assertIn(expected, result.stderr)
 
     def test_multifile_order_and_later_error_no_partial_output(self):
-        first = self.write("def first() -> int { return 1; }", "first.toy")
-        second = self.write("def second() -> int { return 2; }", "second.toy")
+        first = self.write("def first() -> int { return 1; }", "first.lm")
+        second = self.write("def second() -> int { return 2; }", "second.lm")
         result = self.invoke(second, first)
         self.assertEqual(result.returncode, 0, result.stderr)
         tree = json.loads(result.stdout)
@@ -311,7 +311,7 @@ def main() -> int {
     def test_output_cannot_overwrite_source_or_alias(self):
         path = self.write("def f() -> int { return 0; }")
         original = path.read_bytes()
-        alias = self.root / "alias.toy"
+        alias = self.root / "alias.lm"
         os.link(path, alias)
         for output in (path, alias):
             result = self.invoke("-o", output, path)
@@ -324,9 +324,9 @@ def main() -> int {
         self.assertEqual(self.invoke("-o").returncode, 2)
         path = self.write("")
         self.assertEqual(self.invoke("--dump-ast", "--dump-tokens", path).returncode, 2)
-        self.assertEqual(self.invoke(self.root / "missing.toy").returncode, 2)
+        self.assertEqual(self.invoke(self.root / "missing.lm").returncode, 2)
         self.assertEqual(self.invoke("--help").returncode, 0)
-        dash = self.write("def f() -> int { return 0; }", "-source.toy")
+        dash = self.write("def f() -> int { return 0; }", "-source.lm")
         self.assertEqual(self.invoke("--", dash.name).returncode, 0)
 
 

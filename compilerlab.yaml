@@ -3,7 +3,7 @@ features:
     title: 原生编译、递归、复合值与有序并行
     tests:
       - id: core
-        source: features/core.toy
+        source: features/core.lm
         artifact: out/core
         kind: run
         expect_stdout: features/core.out
@@ -11,7 +11,7 @@ features:
     title: 拒绝布尔数值运算
     tests:
       - id: bool_arithmetic
-        source: features/bool_arithmetic.toy
+        source: features/bool_arithmetic.lm
         artifact: out/invalid
         kind: compile_error
         diagnostic_contains: "type error"
@@ -19,12 +19,12 @@ features:
     title: 浮点提升、显式转换及有序并行
     tests:
       - id: float_values
-        source: features/float.toy
+        source: features/float.lm
         artifact: out/float
         kind: run
         expect_stdout: features/float.out
       - id: reject_bool_float
-        source: features/bool_float.toy
+        source: features/bool_float.lm
         artifact: out/bool_float
         kind: compile_error
         diagnostic_contains: "type error"
@@ -32,7 +32,7 @@ features:
     title: 作用域、初始化与控制流
     tests:
       - id: run
-        source: features/scopes_control.toy
+        source: features/scopes_control.lm
         artifact: out/scopes_control
         kind: run
         expect_stdout: features/scopes_control.out
@@ -40,7 +40,7 @@ features:
     title: ASCII 输入、EOF 和字符串操作
     tests:
       - id: run
-        source: features/strings_io.toy
+        source: features/strings_io.lm
         artifact: out/strings_io
         kind: run
         expect_stdout: features/strings_io.out
@@ -49,7 +49,7 @@ features:
     title: 结构体与数组的值复制
     tests:
       - id: run
-        source: features/value_copy.toy
+        source: features/value_copy.lm
         artifact: out/value_copy
         kind: run
         expect_stdout: features/value_copy.out
@@ -57,7 +57,7 @@ features:
     title: 带注释的项目导读示例
     tests:
       - id: run
-        source: examples/tutorial/walkthrough.toy
+        source: examples/tutorial/walkthrough.lm
         artifact: out/tutorial
         kind: run
         expect_stdout: examples/tutorial/walkthrough.out
@@ -65,24 +65,24 @@ features:
     title: 初始化、递归与传递性副作用反例
     tests:
       - id: uninitialized
-        source: features/uninitialized.toy
+        source: features/uninitialized.lm
         artifact: out/uninitialized
         kind: compile_error
         diagnostic_contains: "uninitialized"
       - id: missing_prototype
-        source: features/missing_prototype.toy
+        source: features/missing_prototype.lm
         artifact: out/missing_prototype
         kind: compile_error
         diagnostic_contains: "preceding prototype"
       - id: parallel_io
-        source: features/parallel_io.toy
+        source: features/parallel_io.lm
         artifact: out/parallel_io
         kind: compile_error
         diagnostic_contains: "may perform I/O"
 algorithms:
   - id: prefix_expression_evaluation
-    source: [algorithms/input.toy, algorithms/prefix_expression_evaluation.toy]
+    source: [algorithms/input.lm, algorithms/prefix_expression_evaluation.lm]
     artifact: out/prefix_expression_evaluation
   - id: merge_sorted_arrays
-    source: [algorithms/input.toy, algorithms/merge_sorted_arrays.toy]
+    source: [algorithms/input.lm, algorithms/merge_sorted_arrays.lm]
     artifact: out/merge_sorted_arrays

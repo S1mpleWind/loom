@@ -17,7 +17,7 @@ class OptimizerTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(prefix='optimizer test ')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.source = self.root/'input.toy'
+        self.source = self.root/'input.lm'
 
     def ir(self, source, level=1):
         self.source.write_text(source)

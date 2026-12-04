@@ -12,7 +12,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--compiler', required=True)
 args = parser.parse_args()
 with tempfile.TemporaryDirectory() as directory:
-    source = Path(directory) / 'work.toy'
+    source = Path(directory) / 'work.lm'
     artifact = Path(directory) / 'work'
     source.write_text('''def main()->void {
         var input:int[]=range(12);

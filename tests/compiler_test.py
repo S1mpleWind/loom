@@ -19,14 +19,14 @@ class CompilerTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory(prefix='lab compiler ')
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
-        self.source = self.root / 'source.toy'
+        self.source = self.root / 'source.lm'
         self.output = self.root / 'program'
 
     def compile(self, source, extra=None):
         self.source.write_text(source)
         paths = [str(self.source)]
         if extra:
-            second = self.root / 'second.toy'
+            second = self.root / 'second.lm'
             second.write_text(extra)
             paths.append(str(second))
         return subprocess.run([COMPILER, '--compile', '-O'+args.opt_level, '-o', str(self.output), *paths], capture_output=True, timeout=30)
@@ -46,7 +46,7 @@ class CompilerTests(unittest.TestCase):
         result = subprocess.run([COMPILER, '--check', str(self.source)], capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 1, result.stderr.decode())
         self.assertIn(diagnostic.encode(), result.stderr)
-        self.assertIn(b'source.toy:', result.stderr)
+        self.assertIn(b'source.lm:', result.stderr)
 
     def runtime_error(self, body, diagnostic, threads='1'):
         result = self.compile('def main() -> void {' + body + '}')

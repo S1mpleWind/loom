@@ -18,7 +18,7 @@
 
 ## 3. 优化前后实例
 
-配套程序为 `examples/optimization/constant_branch.toy`。
+配套程序为 `examples/optimization/constant_branch.lm`。
 
 ```text
 def main() -> int {

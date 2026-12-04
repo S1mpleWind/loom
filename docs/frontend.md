@@ -6,7 +6,7 @@
 
 前端只负责词法、语法、AST 和源码位置，不执行类型检查或生成 LLVM IR。未定义名称、参数数量、重复声明、非法赋值目标、整数范围、数组元素类型、缺少返回值、并行副作用等由独立的 sema 阶段检查。嵌套并行可以在语法树中表示，但应由 sema 按首版范围拒绝。
 
-`.toy` 是示例后缀，命令行不限制扩展名。每个文件是完整的顶层声明序列；不能把一个声明拆成多个文件。多文件解析结果按输入顺序保留，名字解析和入口检查交给 sema 阶段。空文件在语法上合法。
+`.lm` 是示例后缀，命令行不限制扩展名。每个文件是完整的顶层声明序列；不能把一个声明拆成多个文件。多文件解析结果按输入顺序保留，名字解析和入口检查交给 sema 阶段。空文件在语法上合法。
 
 ## 词法规则与位置
 
@@ -115,9 +115,9 @@ var output: int[] = parallel map (i, x in input) {
 ## 命令行与 JSON
 
 ```bash
-build/labc --dump-ast examples/frontend/full.toy
-build/labc --dump-tokens examples/frontend/full.toy
-build/labc --dump-ast --no-locations -o tree.json first.toy second.toy
+build/labc --dump-ast examples/frontend/full.lm
+build/labc --dump-tokens examples/frontend/full.lm
+build/labc --dump-ast --no-locations -o tree.json first.lm second.lm
 ```
 
 默认模式为 `--dump-ast`，两个调试导出模式不能同时选择。完整编译模式见 [backend.md](backend.md)。`--` 可结束选项解析。AST JSON 包含 `kind`、节点数据及可选 `span`；整数字面量使用字符串 `magnitude`，ASCII NUL 导出为合法 JSON 转义。token JSON 包含类别、字面值（如有）和源码范围，包括 EOF。

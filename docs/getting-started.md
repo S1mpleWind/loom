@@ -17,7 +17,7 @@ bash build.sh
 
 ```bash
 mkdir -p out
-bash compile.sh examples/tutorial/walkthrough.toy out/tutorial
+bash compile.sh examples/tutorial/walkthrough.lm out/tutorial
 LAB_THREADS=4 bash run.sh out/tutorial
 ```
 
@@ -26,10 +26,10 @@ LAB_THREADS=4 bash run.sh out/tutorial
 ## 3. 观察每个阶段
 
 ```bash
-build/labc --dump-tokens examples/tutorial/walkthrough.toy
-build/labc --dump-ast --no-locations examples/tutorial/walkthrough.toy
-build/labc --check examples/tutorial/walkthrough.toy
-build/labc --emit-llvm -o out/tutorial.ll examples/tutorial/walkthrough.toy
+build/labc --dump-tokens examples/tutorial/walkthrough.lm
+build/labc --dump-ast --no-locations examples/tutorial/walkthrough.lm
+build/labc --check examples/tutorial/walkthrough.lm
+build/labc --emit-llvm -o out/tutorial.ll examples/tutorial/walkthrough.lm
 ```
 
 默认输出 AST。token/AST 导出不检查类型；`--check` 成功时没有输出。`--emit-llvm` 必须先通过语义检查。可在 `.ll` 文件中搜索 `user_main`、`map_`、`lab_parallel`、`lab_int_to_float`。

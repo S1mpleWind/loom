@@ -1,0 +1,68 @@
+(* Loom grammar, corresponding to src/frontend/parser.y and lexer.l.
+   { X } repeats zero or more times, [ X ] is optional, | selects alternatives. *)
+program       = { declaration } ;
+declaration   = function | structure ;
+function      = "def" identifier "(" [ parameters ] ")" "->" type ( block | ";" ) ;
+parameters    = parameter { "," parameter } ;
+parameter     = identifier ":" type ;
+structure     = "struct" identifier "{" { field } "}" [ ";" ] ;
+field         = identifier ":" type ";" ;
+type          = base_type [ "[" "]" ] ;
+base_type     = cast_type | "void" | identifier ;
+cast_type     = "int" | "float" | "bool" | "string" ;
+
+block         = "{" { statement } "}" ;
+variable      = "var" identifier ":" type [ "=" expression ] ;
+simple        = expression [ "=" expression ] ;
+statement     = block | ";" | variable ";" | simple ";"
+              | "return" [ expression ] ";"
+              | "if" "(" expression ")" block
+                { "elif" "(" expression ")" block } [ "else" block ]
+              | "while" "(" expression ")" block
+              | "for" "(" [ variable | simple ] ";" [ expression ] ";" [ simple ] ")" block
+              | "for" "(" "var" identifier ":" type "in" expression ")" block ;
+
+expression    = disjunction ;
+disjunction   = conjunction { "||" conjunction } ;
+conjunction   = equality { "&&" equality } ;
+equality      = comparison { ( "==" | "!=" ) comparison } ;
+comparison    = sum { ( "<" | "<=" | ">" | ">=" ) sum } ;
+sum           = product { ( "+" | "-" ) product } ;
+product       = unary { ( "*" | "/" | "%" ) unary } ;
+unary         = ( "+" | "-" | "!" ) unary | postfix ;
+postfix       = primary { "(" [ arguments ] ")" | "[" expression "]" | "." identifier } ;
+arguments     = expression { "," expression } ;
+primary       = integer | float_literal | string_literal | "true" | "false" | identifier
+              | "(" expression ")" | "[" [ arguments ] "]"
+              | cast_type "(" expression ")"
+              | "new" base_type "[" expression "]" | parallel_map ;
+parallel_map  = "parallel" "map" "(" identifier "," identifier "in" expression ")"
+                "{" { statement } "yield" expression ";" "}" ;
+
+(* Lexical rules. Quoted strings denote terminals. Special sequences use ? ... ?.
+   Whitespace and comments separate tokens. Keywords are reserved identifiers.
+   Longest match applies. Binary operators associate left, unary operators right. *)
+identifier = letter { letter | digit } ;
+letter = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J"
+       | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T"
+       | "U" | "V" | "W" | "X" | "Y" | "Z"
+       | "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j"
+       | "k" | "l" | "m" | "n" | "o" | "p" | "q" | "r" | "s" | "t"
+       | "u" | "v" | "w" | "x" | "y" | "z" | "_" ;
+digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+integer = digit { digit } ;
+exponent = ( "e" | "E" ) [ "+" | "-" ] integer ;
+float_literal = integer "." integer [ exponent ] | integer exponent ;
+string_literal = '"' { string_character | escape } '"' ;
+string_character = ? ASCII 0x20..0x7f except double quote and backslash ? ;
+escape = "\\" ( '"' | "\\" | "n" | "r" | "t" | "0"
+              | "x" ascii_hex_first hex_digit ) ;
+ascii_hex_first = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" ;
+hex_digit = digit | "a" | "b" | "c" | "d" | "e" | "f"
+                  | "A" | "B" | "C" | "D" | "E" | "F" ;
+whitespace = ? one or more of space, tab, vertical tab, form feed, CR or LF ? ;
+line_comment = "//" { ? any byte except CR or LF ? } ;
+block_comment = "/*" { ? any byte sequence excluding the closing delimiter ? } "*/" ;
+(* Block comments do not nest. A leading sign is a unary operator, not part
+   of a numeric token. Semantic rules restrict ranges, types and assignment
+   targets. See semantics.md. Start symbol: program, one source file. *)

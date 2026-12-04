@@ -1,6 +1,6 @@
 # 表层语法 EBNF
 
-与 `src/frontend/parser.y` 对照阅读。引号内是终结符，`{ X }` 表示重复零次以上，`[ X ]` 表示可选，`|` 表示候选；这些元符号不属于源语言。identifier、integer、float_literal 和 string_literal 由扫描器产生。
+提交用的独立文法文件见 [grammar.ebnf](grammar.ebnf)，与 `src/frontend/parser.y` 和 `lexer.l` 对照阅读。引号内是终结符，`{ X }` 表示重复零次以上，`[ X ]` 表示可选，`|` 表示候选；这些元符号不属于源语言。identifier、integer、float_literal 和 string_literal 由扫描器产生。
 
 ```text
 program       = { declaration } ;

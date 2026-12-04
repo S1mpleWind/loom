@@ -2,6 +2,14 @@
 
 这是一门小型静态类型语言的编译器：输入 `.lm` 源文件，输出 Linux x86-64 ELF。词法和语法分析使用 Flex/Bison；AST、语义检查、LLVM IR 生成、工具链驱动及运行时由本项目实现。
 
+## 课程提交文档
+
+- [grammar.ebnf](grammar.ebnf) 描述完整语法及词法规则。
+- [design.md](design.md) 介绍编译器设计、实现、运行时和验证。
+- [optimization.md](optimization.md) 包含任务二实验报告及复现命令。
+
+文件安排依据 [课程提交指南](https://ipads.sjtu.edu.cn/courses/compilers/labs/handin.html)。
+
 ## 建议阅读顺序
 
 | 顺序 | 文档 | 要解决的问题 |
@@ -20,9 +28,9 @@
 
 ## 当前范围
 
-已实现整数、浮点、布尔、ASCII 字符串、函数、递归、控制流、一维定长数组、结构体和有序 `parallel map`。只选择确定性并行扩展，不提供源语言锁、Future、嵌套并行或任意动态转换。
+已实现整数、浮点、布尔、ASCII 字符串、函数、递归、控制流、一维定长数组、结构体和有序 `parallel map`。扩展覆盖确定性并行和自写中端优化。
 
-公开算法目录目前没有 suite；自声明功能及内部回归通过不能等同课程最终验收。内存采用进程生命周期区域，临时值不会及时回收；目前不做自定义优化。详细限制见 [架构文档](architecture.md)。
+公开算法套件 algorithms-public-r1 已接入镜像测试。内存采用进程生命周期区域，临时值保留到退出。详细限制见 [架构文档](architecture.md)。
 
 ## 先认识这些术语
 

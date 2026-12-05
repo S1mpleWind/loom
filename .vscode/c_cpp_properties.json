@@ -1,0 +1,21 @@
+{
+    "configurations": [
+        {
+            "name": "WSL GCC",
+            "compilerPath": "/usr/bin/g++",
+            "compilerArgs": [
+                "-pthread"
+            ],
+            "intelliSenseMode": "linux-gcc-x64",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "includePath": [
+                "${workspaceFolder}/src",
+                "${workspaceFolder}/build/generated",
+                "${workspaceFolder}/runtime"
+            ],
+            "compileCommands": "${workspaceFolder}/build/compile_commands.json"
+        }
+    ],
+    "version": 4
+}
